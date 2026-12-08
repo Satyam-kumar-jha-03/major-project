@@ -33,14 +33,13 @@ api_bp = Blueprint("api", __name__, url_prefix="/api")
 # Track guest trials by IP hash in memory
 _guest_trials: dict[str, int] = {}
 
-GEMINI_READY = False
+GEMINI_CLIENT = None
 if ENABLE_EXPLANATIONS and GEMINI_API_KEY:
     try:
-        import google.generativeai as genai
-        genai.configure(api_key=GEMINI_API_KEY)
-        GEMINI_READY = True
+        from google import genai
+        GEMINI_CLIENT = genai.Client(api_key=GEMINI_API_KEY)
     except ImportError:
-        logger.warning("google-generativeai not installed; explanations disabled.")
+        logger.warning("google-genai not installed; explanations disabled.")
 
 
 def _client_ip() -> str:
@@ -52,7 +51,7 @@ def _detect_mime(raw_bytes: bytes) -> str:
 
 
 def _generate_explanation(media_type: str, is_ai: bool, confidence: float, text_snippet: str = "") -> str:
-    if not GEMINI_READY:
+    if not GEMINI_CLIENT:
         verdict = "synthetic generation markers" if is_ai else "authentic organic variance"
         return f"ConvNeXt forensic evaluation detected {verdict} with {confidence:.1f}% confidence."
 
@@ -69,8 +68,11 @@ def _generate_explanation(media_type: str, is_ai: bool, confidence: float, text_
             "Write a concise 2-sentence forensic explanation covering texture, lighting, or temporal artifacts."
         )
     try:
-        model = genai.GenerativeModel(GEMINI_MODEL)
-        return model.generate_content(prompt).text.strip()
+        response = GEMINI_CLIENT.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=prompt,
+        )
+        return (response.text or "").strip()
     except Exception as exc:
         logger.error(f"Gemini explanation error: {exc}")
         return "Detailed explanation temporarily unavailable."
