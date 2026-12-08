@@ -1,0 +1,687 @@
+/* ==========================================================================
+   REALYTICS — Minimalist Enterprise Slate Design System
+   Monochromatic Slate Scale + Semantic Exceptions (Confirm / Cancel)
+   ========================================================================== */
+
+:root {
+    /* ======================================================================
+       DARK MODE — Pure Shades of Enterprise Slate (Hue 217° mixed with Black)
+       ====================================================================== */
+    --shade-950: #06090f;   /* Deepest page canvas */
+    --shade-900: #0b101b;   /* Elevated cards & header */
+    --shade-850: #111827;   /* Inputs & table headers */
+    --shade-800: #182235;   /* Hover states & active pills */
+    --shade-700: #22304a;   /* Subtle structural borders */
+    --shade-600: #2f4162;   /* Strong borders & focus rings */
+    --shade-400: #6e82a3;   /* Muted metadata text */
+    --shade-200: #b8c4d9;   /* Secondary body text */
+    --shade-50:  #e8edf5;   /* Primary headings & active brand fill */
+
+    /* Semantic Surface & Text Tokens (Dark Shades) */
+    --bg-primary: var(--shade-950);
+    --bg-secondary: var(--shade-900);
+    --bg-tertiary: var(--shade-850);
+    --bg-elevated: var(--shade-800);
+    --text-primary: var(--shade-50);
+    --text-secondary: var(--shade-200);
+    --text-muted: var(--shade-400);
+    --border-color: var(--shade-700);
+    --border-strong: var(--shade-600);
+
+    --brand-primary: var(--shade-50);
+    --brand-primary-text: var(--shade-950);
+    --brand-hover: var(--shade-200);
+
+    /* Strict Exceptions: Confirm/Proceed & Cancel/Danger */
+    --confirm-bg: #16a34a;
+    --confirm-hover: #15803d;
+    --confirm-tint: rgba(22, 163, 74, 0.14);
+    --confirm-border: rgba(22, 163, 74, 0.4);
+
+    --cancel-bg: #dc2626;
+    --cancel-hover: #b91c1c;
+    --cancel-tint: rgba(220, 38, 38, 0.14);
+    --cancel-border: rgba(220, 38, 38, 0.4);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"] {
+    /* ======================================================================
+       LIGHT MODE — Pure Tints of Enterprise Slate (Hue 217° mixed with White)
+       ====================================================================== */
+    --tint-50:  #f7f9fc;    /* Lightest page canvas */
+    --tint-100: #eef2f8;    /* Elevated cards & header */
+    --tint-150: #e3e9f3;    /* Inputs & table headers */
+    --tint-200: #d5dfed;    /* Hover states & active pills */
+    --tint-300: #c1cfe3;    /* Subtle structural borders */
+    --tint-400: #a5b8d4;    /* Strong borders & focus rings */
+    --tint-600: #5b7194;    /* Muted metadata text */
+    --tint-800: #2e3e57;    /* Secondary body text */
+    --tint-950: #131c2b;    /* Primary headings & active brand fill */
+
+    /* Semantic Surface & Text Tokens (Light Tints) */
+    --bg-primary: var(--tint-50);
+    --bg-secondary: var(--tint-100);
+    --bg-tertiary: var(--tint-150);
+    --bg-elevated: var(--tint-200);
+    --text-primary: var(--tint-950);
+    --text-secondary: var(--tint-800);
+    --text-muted: var(--tint-600);
+    --border-color: var(--tint-300);
+    --border-strong: var(--tint-400);
+
+    --brand-primary: var(--tint-950);
+    --brand-primary-text: var(--tint-50);
+    --brand-hover: var(--tint-800);
+}
+
+/* ==========================================================================
+   Reset & Anti-Copy Hardening
+   ========================================================================== */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    animation: none !important;
+    transition: none !important;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Allow selection only in form controls and verifiable outputs */
+input, textarea, select, [contenteditable="true"], .selectable-output {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+img {
+    -webkit-user-drag: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 28px;
+}
+
+/* ==========================================================================
+   Unified Navigation Header & Profile Menu
+   ========================================================================== */
+.site-header {
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-inner {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.logo-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.logo-image {
+    height: 34px;
+    width: auto;
+    display: block;
+}
+
+.logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+}
+
+.logo-subtext {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+    display: block;
+    letter-spacing: 0;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-link {
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+}
+
+.nav-link.active {
+    color: var(--text-primary);
+    background-color: var(--bg-tertiary);
+    font-weight: 600;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Model Status Pill */
+.model-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--slate-500);
+}
+
+.model-status.online .status-dot { background-color: var(--confirm-bg); }
+.model-status.offline .status-dot { background-color: var(--cancel-bg); }
+.model-status.demo .status-dot { background-color: var(--slate-400); }
+
+/* Theme Toggle */
+.theme-toggle {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+/* Profile Menu */
+.profile-section {
+    position: relative;
+}
+
+.profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 4px;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+.profile-btn:hover {
+    border-color: var(--border-strong);
+}
+
+.profile-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background-color: var(--slate-700);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-size: cover;
+    background-position: center;
+}
+
+.profile-name {
+    font-size: 13px;
+    font-weight: 500;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-chevron {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 250px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    display: none;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.profile-section.active .profile-dropdown {
+    display: block;
+}
+
+.dropdown-header {
+    padding: 14px 16px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dropdown-avatar-lg {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    background-color: var(--slate-700);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.dropdown-user-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.dropdown-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropdown-user-email {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropdown-nav {
+    padding: 6px;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.dropdown-item:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.dropdown-item.danger {
+    color: var(--cancel-bg);
+}
+
+.dropdown-item.danger:hover {
+    background-color: var(--cancel-tint);
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 6px 0;
+}
+
+/* ==========================================================================
+   Consistent Buttons (Monochromatic Slate + Confirm/Cancel Exceptions)
+   ========================================================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    line-height: 1.2;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background-color: var(--brand-primary);
+    color: var(--brand-primary-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--brand-hover);
+}
+
+.btn-outline {
+    background-color: transparent;
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: var(--bg-tertiary);
+}
+
+/* Semantic Exceptions: Proceed/Confirm & Cancel/Danger */
+.btn-confirm {
+    background-color: var(--confirm-bg);
+    color: #ffffff;
+}
+
+.btn-confirm:hover:not(:disabled) {
+    background-color: var(--confirm-hover);
+}
+
+.btn-cancel {
+    background-color: transparent;
+    border-color: var(--cancel-border);
+    color: var(--cancel-bg);
+}
+
+.btn-cancel:hover:not(:disabled) {
+    background-color: var(--cancel-tint);
+}
+
+.btn-cancel-solid {
+    background-color: var(--cancel-bg);
+    color: #ffffff;
+}
+
+.btn-cancel-solid:hover:not(:disabled) {
+    background-color: var(--cancel-hover);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   Consistent Cards, Inputs, Tables & Modals
+   ========================================================================== */
+.card, .stat-card, .panel-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 24px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+}
+
+textarea {
+    font-family: var(--font-mono);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--slate-500);
+    outline-offset: -1px;
+}
+
+/* Unified Tables */
+.table-container {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+th {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* Status Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.badge.ai {
+    background-color: var(--cancel-tint);
+    border: 1px solid var(--cancel-border);
+    color: var(--cancel-bg);
+}
+
+.badge.human {
+    background-color: var(--confirm-tint);
+    border: 1px solid var(--confirm-border);
+    color: var(--confirm-bg);
+}
+
+/* Unified Modals */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(9, 13, 22, 0.75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.modal-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--text-primary);
+    color: var(--text-primary);
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    z-index: 1100;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.toast.toast-error {
+    border-left-color: var(--cancel-bg);
+}
+
+.toast.toast-success {
+    border-left-color: var(--confirm-bg);
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 16px;
+    }
+
+    .header-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .header-left {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        border-top: 1px solid var(--border-color);
+        padding-top: 8px;
+        overflow-x: auto;
+    }
+
+    .nav-link {
+        flex: 1;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .model-status {
+        font-size: 11px;
+        padding: 5px 10px;
+    }
+}

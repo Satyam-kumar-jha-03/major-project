@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <meta name="description" content="REALYTICS - content detection System">
+    <title>REALYTICS | Content detection system </title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Full-Page Edge-to-Edge Enterprise Layout */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .workspace-shell {
+            flex: 1;
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            align-items: stretch;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 28px 32px;
+            min-width: 0;
+        }
+
+        .workspace-top {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .page-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-intro h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .page-intro p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Hide mobile history toggle on desktop */
+        #sidebarToggleBtn {
+            display: none;
+        }
+
+        /* Trial Banner */
+        .trial-banner {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .trial-banner a {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Analyzer Card expands to fill vertical viewport space */
+        .analyzer-panel {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        .tab-btn.active {
+            background-color: var(--brand-primary);
+            color: var(--brand-primary-text);
+        }
+
+        .tab-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-area {
+            flex: 1;
+            min-height: 260px;
+            background-color: var(--bg-primary);
+            border: 1px dashed var(--border-strong);
+            border-radius: 8px;
+            padding: 48px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--text-primary);
+            background-color: var(--bg-tertiary);
+        }
+
+        #textTab textarea {
+            flex: 1;
+            min-height: 220px;
+            resize: vertical;
+        }
+
+        .file-preview {
+            margin-top: 16px;
+            padding: 16px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .file-preview img,
+        .file-preview video {
+            max-height: 240px;
+            max-width: 100%;
+            border-radius: 6px;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Specs & Pipeline Info Grid */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .spec-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .spec-card h4 {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .spec-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Results & Loading */
+        .result-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .confidence-bar {
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+            margin: 16px auto;
+            max-width: 440px;
+        }
+
+        .confidence-fill {
+            background-color: var(--text-primary);
+            height: 100%;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .login-prompt {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 28px;
+            text-align: center;
+        }
+
+        .loading-box {
+            text-align: center;
+            padding: 28px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Full-Height Docked Right Sidebar */
+        .sidebar {
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header h3 {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-primary);
+        }
+
+        .sidebar-close-btn {
+            display: none;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .history-item:hover {
+            border-color: var(--border-strong);
+        }
+
+        /* Mobile Drawer Backdrop */
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(9, 13, 22, 0.7);
+            z-index: 95;
+        }
+
+        .drawer-backdrop.show {
+            display: block;
+        }
+
+        /* Tablet & Mobile Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .workspace-shell {
+                grid-template-columns: minmax(0, 1fr) 280px;
+            }
+            .main-content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 860px) {
+            #sidebarToggleBtn {
+                display: inline-flex;
+            }
+
+            .workspace-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 16px;
+            }
+
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: min(320px, 85vw);
+                z-index: 110;
+                overflow-y: auto;
+            }
+
+            .sidebar.open {
+                display: flex;
+            }
+
+            .sidebar-close-btn {
+                display: inline-flex;
+            }
+
+            .tabs {
+                width: 100%;
+            }
+
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+                padding: 8px 10px;
+            }
+
+            .upload-area {
+                min-height: 200px;
+                padding: 32px 16px;
+            }
+
+            .page-intro h1 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="appHeader"></div>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <div class="workspace-shell">
+        <main class="main-content">
+            <div class="workspace-top">
+                <div class="page-intro">
+                    <div>
+                        <h1>Media Authentication Analyzer</h1>
+                        <p>Upload an image, video, or text sample to inspect synthetic generation markers and confidence scores.</p>
+                    </div>
+                </div>
+
+                <div id="trialBanner" class="trial-banner" style="display: none;">
+                    <span>You have <strong id="trialCount">1</strong> free trial analysis remaining.</span>
+                    <a href="/register">Create an account for unlimited access</a>
+                </div>
+
+                <section class="analyzer-panel">
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab-btn active" data-tab="image">Image</button>
+                        <button type="button" class="tab-btn" data-tab="video">Video</button>
+                        <button type="button" class="tab-btn" data-tab="text">Text</button>
+                    </div>
+
+                    <div id="imageTab" class="tab-content">
+                        <div class="upload-area" id="imageUpload" tabindex="0" role="button">
+                            <p style="font-weight: 600; font-size: 15px; color: var(--text-primary);">Click or drag an image here</p>
+                            <p style="font-size: 12px; margin-top: 6px; color: var(--text-muted);">Supports JPG, PNG, and WebP up to 16MB</p>
+                            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" style="display: none;">
+                        </div>
+                    </div>
+
+                    <div id="videoTab" class="tab-content" style="display: none;">
+                        <div class="upload-area" id="videoUpload" tabindex="0" role="button">
+                            <p style="font-weight: 600; font-size: 15px; color: var(--text-primary);">Click or drag a video here</p>
+                            <p style="font-size: 12px; margin-top: 6px; color: var(--text-muted);">Supports MP4, AVI, and MOV up to 100MB</p>
+                            <input type="file" id="videoInput" accept="video/mp4,video/x-msvideo,video/quicktime" style="display: none;">
+                        </div>
+                    </div>
+
+                    <div id="textTab" class="tab-content" style="display: none;">
+                        <textarea id="textInput" rows="8" placeholder="Paste text here to analyze... (Ctrl+Enter to submit)"></textarea>
+                        <button type="button" id="analyzeTextBtn" class="btn btn-confirm" style="margin-top: 14px; width: 100%;">Proceed & Analyze Text</button>
+                    </div>
+                </section>
+
+                <div id="loading" class="loading-box" style="display: none;">
+                    Processing media authentication check...
+                </div>
+
+                <div id="resultArea" class="selectable-output"></div>
+
+                <div id="loginPrompt" class="login-prompt" style="display: none;">
+                    <h3 style="color: var(--text-primary); margin-bottom: 8px;">Free trial limit reached</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Create a free account to continue analyzing media and store audit history.</p>
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <a href="/register" class="btn btn-confirm">Create Free Account</a>
+                        <a href="/login" class="btn btn-outline">Sign In</a>
+                    </div>
+                </div>
+            </div>
+
+            <section class="specs-grid" aria-label="Detection specifications">
+                <div class="spec-card">
+                    <h4>Image Forensics</h4>
+                    <p>Evaluates pixel frequency artifacts, compression inconsistencies, and spatial synthesis markers.</p>
+                </div>
+                <div class="spec-card">
+                    <h4>Video Frame Sampling</h4>
+                    <p>Extracts key temporal frames in-memory to detect frame-to-frame deepfake blending anomalies.</p>
+                </div>
+                <div class="spec-card">
+                    <h4>Linguistic Analysis</h4>
+                    <p>Measures sentence-length variance, lexical diversity, and token predictability across text blocks.</p>
+                </div>
+            </section>
+        </main>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Recent Analyses</h3>
+                <button type="button" class="btn btn-outline btn-sm sidebar-close-btn" id="closeSidebarBtn">Close</button>
+            </div>
+            <div id="recentHistory" class="history-list"></div>
+            <p id="loginToSeeHistory" style="color: var(--text-muted); font-size: 13px; line-height: 1.5; display: none;">
+                Sign in to view your recent analysis history and export audit reports.
+            </p>
+        </aside>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="analyze-page.js"></script>
+</body>
+</html>

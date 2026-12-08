@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <title>REALYTICS | Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 28px 0 20px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .filters-bar {
+            display: grid;
+            grid-template-columns: 150px 150px 150px 150px 1fr auto;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 14px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 10px 16px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .expandable-row {
+            display: none;
+            background-color: var(--bg-tertiary);
+        }
+
+        .expandable-row.show {
+            display: table-row;
+        }
+
+        .expandable-content {
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .explanation-box {
+            margin-top: 10px;
+            padding: 12px 14px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        @media (max-width: 960px) {
+            .stats-dashboard { grid-template-columns: repeat(2, 1fr); }
+            .filters-bar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="container">
+        <div class="page-header">
+            <h1 class="page-title">Audit Dashboard</h1>
+            <a href="/app" class="btn btn-confirm">Proceed to New Analysis</a>
+        </div>
+
+        <div class="stats-dashboard" id="statsCards">
+            <div class="stat-card"><div class="stat-value">—</div><div class="stat-label">Total Analyses</div></div>
+            <div class="stat-card"><div class="stat-value">—</div><div class="stat-label">AI Detected</div></div>
+            <div class="stat-card"><div class="stat-value">—</div><div class="stat-label">Avg Confidence</div></div>
+            <div class="stat-card"><div class="stat-value">—</div><div class="stat-label">Majority Classification</div></div>
+        </div>
+
+        <div class="filters-bar">
+            <select id="typeFilter" aria-label="Filter by media type">
+                <option value="">All Types</option>
+                <option value="image">Images</option>
+                <option value="video">Videos</option>
+                <option value="text">Text</option>
+            </select>
+            <select id="resultFilter" aria-label="Filter by result">
+                <option value="">All Results</option>
+                <option value="ai">AI Generated</option>
+                <option value="human">Human Created</option>
+            </select>
+            <input type="date" id="startDate" aria-label="Start date">
+            <input type="date" id="endDate" aria-label="End date">
+            <input type="text" id="searchInput" placeholder="Search filename...">
+            <button type="button" id="resetFilters" class="btn btn-outline">Reset</button>
+        </div>
+
+        <div class="bulk-actions">
+            <span id="selectedCount" style="color: var(--text-muted);">0 selected</span>
+            <button type="button" id="bulkExportBtn" class="btn btn-outline btn-sm" style="display: none;">Export CSV</button>
+            <button type="button" id="bulkDeleteBtn" class="btn btn-cancel btn-sm" style="display: none;">Delete Selected</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;"><input type="checkbox" id="selectAllRows" aria-label="Select all rows"></th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Filename</th>
+                        <th>Result</th>
+                        <th>Confidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <tr><td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">Loading records...</td></tr>
+                </tbody>
+            </table>
+            <div id="paginationMount"></div>
+        </div>
+    </main>
+
+    <!-- Unified Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-content">
+            <h3 class="modal-title" id="deleteModalTitle">Confirm Deletion</h3>
+            <p class="modal-body" id="deleteModalMessage">Are you sure you want to delete this analysis record? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button type="button" id="cancelDeleteBtn" class="btn btn-outline">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-cancel-solid">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="dashboard-page.js"></script>
+</body>
+</html>

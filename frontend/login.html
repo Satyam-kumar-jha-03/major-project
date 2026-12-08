@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <title>REALYTICS | Sign In</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 63px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+        }
+        .auth-card h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .auth-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+        .form-field {
+            margin-bottom: 14px;
+        }
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+        .form-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .form-row a, .auth-footer a {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+        .alert-box {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert-box.error {
+            display: block;
+            background-color: var(--cancel-tint);
+            border: 1px solid var(--cancel-border);
+            color: var(--cancel-bg);
+        }
+        .auth-footer {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 12px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div id="appHeader"></div>
+
+    <main class="auth-wrapper">
+        <div class="card auth-card">
+            <h1>Sign In</h1>
+            <p class="auth-subtitle">Access your REALYTICS authentication workspace</p>
+
+            <div id="errorMsg" class="alert-box" role="alert"></div>
+
+            <div class="form-field">
+                <input type="email" id="email" placeholder="Work email address" autocomplete="email">
+            </div>
+            <div class="form-field">
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+            </div>
+
+            <div class="form-row">
+                <label><input type="checkbox" id="rememberMe"> Remember session</label>
+                <a href="#" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="/" class="btn btn-outline" style="flex: 1;">Cancel</a>
+                <button type="button" class="btn btn-confirm" id="loginBtn" style="flex: 2;">Proceed to Sign In</button>
+            </div>
+
+            <div class="auth-footer">
+                Need an enterprise account? <a href="/register">Create account</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="auth-page.js"></script>
+</body>
+</html>
