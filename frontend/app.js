@@ -286,7 +286,7 @@
                         id: 'logoutBtn',
                         textContent: 'Sign Out',
                         onClick: async () => {
-                            await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'same-origin' });
+                            localStorage.removeItem('realytics_token');
                             showToast('Signed out.');
                             setTimeout(() => { window.location.href = '/'; }, 400);
                         }
@@ -345,7 +345,9 @@
 
     async function syncUserSession({ requireAuth = false } = {}) {
         try {
-            const res = await fetch(`${API_BASE}/api/me`, { credentials: 'same-origin' });
+            const token = localStorage.getItem('realytics_token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch(`${API_BASE}/api/me`, { headers });
             if (!res.ok) {
                 if (requireAuth) {
                     window.location.href = '/login';
