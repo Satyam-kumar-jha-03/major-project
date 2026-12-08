@@ -1,8 +1,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/homes.html" },
-    { "source": "/app", "destination": "/home.html" }
+    { "source": "/", "destination": "/homes" },
+    { "source": "/app", "destination": "/home" }
   ],
   "headers": [
     {
