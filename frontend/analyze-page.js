@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const API_BASE = '';
+    const API_BASE = 'https://major-project-3b49.onrender.com';
     const { el, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
     let currentUser = null;
     let remainingTrials = 1;
