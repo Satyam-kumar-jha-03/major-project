@@ -122,9 +122,11 @@
         resultArea.replaceChildren();
 
         try {
+            const token = localStorage.getItem('realytics_token');
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             const res = await fetch(`${API_BASE}/api/analyze`, {
                 method: 'POST',
-                credentials: 'same-origin',
+                headers: headers,
                 body: formData
             });
             const data = await res.json();
@@ -181,7 +183,10 @@
         loginMsg.style.display = 'none';
 
         try {
-            const res = await fetch(`${API_BASE}/api/history`, { credentials: 'same-origin' });
+            const token = localStorage.getItem('realytics_token');
+            const res = await fetch(`${API_BASE}/api/history`, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            });
             const history = await res.json();
             if (!Array.isArray(history) || history.length === 0) {
                 container.replaceChildren(
