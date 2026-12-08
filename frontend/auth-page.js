@@ -45,6 +45,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    localStorage.setItem('realytics_token', data.token);
                     showToast('Signed in. Redirecting...', 'success');
                     setTimeout(() => { window.location.href = '/dashboard'; }, 600);
                 } else {
@@ -117,6 +118,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    localStorage.setItem('realytics_token', data.token);
                     if (successDiv) {
                         successDiv.textContent = 'Account created. Redirecting to dashboard...';
                         successDiv.className = 'alert-box success';
