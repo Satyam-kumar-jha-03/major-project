@@ -40,7 +40,10 @@
 
     async function loadHistory() {
         try {
-            const res = await fetch(`${API_BASE}/api/history`, { credentials: 'same-origin' });
+            const token = localStorage.getItem('realytics_token');
+            const res = await fetch(`${API_BASE}/api/history`, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            });
             if (res.status === 401) {
                 window.location.href = '/login';
                 return;
@@ -88,7 +91,10 @@
         );
 
         try {
-            const res = await fetch(`${API_BASE}/api/explain/${encodeURIComponent(analysisId)}`, { credentials: 'same-origin' });
+            const token = localStorage.getItem('realytics_token');
+            const res = await fetch(`${API_BASE}/api/explain/${encodeURIComponent(analysisId)}`, {
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            });
             const data = await res.json();
             if (data.success && data.explanation) {
                 expContainer.replaceChildren(
@@ -267,9 +273,10 @@
         let deleted = 0;
         for (const id of pendingDeleteIds) {
             try {
+                const token = localStorage.getItem('realytics_token');
                 const res = await fetch(`${API_BASE}/api/delete/${encodeURIComponent(id)}`, {
                     method: 'DELETE',
-                    credentials: 'same-origin'
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
                 });
                 if (res.ok) {
                     deleted++;
