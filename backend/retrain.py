@@ -17,7 +17,7 @@ from datetime import datetime
 # Add backend to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from config2 import MODELS_DIR, BACKEND_DIR
+from backend.config import MODELS_DIR, BACKEND_DIR
 from hybrid_train2 import HybridTrainer
 
 

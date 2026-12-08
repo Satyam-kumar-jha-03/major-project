@@ -17,7 +17,6 @@ app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
 
-# Strict CORS for Vercel frontend
 CORS(
     app,
     resources={r"/api/*": {"origins": ALLOWED_ORIGINS}},
