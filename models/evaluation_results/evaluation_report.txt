@@ -1,0 +1,40 @@
+AI GENERATED / REAL IMAGE CLASSIFIER
+MODEL EVALUATION REPORT
+============================================================
+
+Model: C:\Users\prate\Desktop\major\models\image_classifier.keras
+Test dataset: C:\Users\prate\Desktop\major\dataset\test
+
+METRICS
+------------------------------------------------------------
+accuracy: 0.7901049475262368
+precision: 0.7752489331436699
+recall_sensitivity: 0.8170914542728636
+specificity: 0.7631184407796102
+f1_score: 0.7956204379562044
+roc_auc: 0.8726828489803073
+average_precision_pr_auc: 0.8721721865193783
+threshold: 0.5
+
+confusion_matrix:
+  true_negative: 1018
+  false_positive: 316
+  false_negative: 244
+  true_positive: 1090
+
+dataset:
+  total: 2668
+  real: 1334
+  fake: 1334
+
+
+CLASSIFICATION REPORT
+------------------------------------------------------------
+              precision    recall  f1-score   support
+
+        real     0.8067    0.7631    0.7843      1334
+        fake     0.7752    0.8171    0.7956      1334
+
+    accuracy                         0.7901      2668
+   macro avg     0.7910    0.7901    0.7900      2668
+weighted avg     0.7910    0.7901    0.7900      2668
