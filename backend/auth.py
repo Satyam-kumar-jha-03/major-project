@@ -57,7 +57,7 @@ def decode_token(token: str) -> dict | None:
 def _extract_bearer_payload() -> dict | None:
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Bearer "):
-        return jsonify({"success": True, "token": token, "user": user.to_dict()})
+        return None
     token = auth_header.split(" ", 1)[1].strip()
     return decode_token(token) if token else None
 
