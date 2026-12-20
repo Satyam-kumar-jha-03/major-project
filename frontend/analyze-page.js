@@ -5,6 +5,7 @@
     ? 'http://127.0.0.1:5000'
     : 'https://major-project-3b49.onrender.com';
     const { el, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
+    const motion = window.RealyticsMotion;
     let currentUser = null;
     let remainingTrials = 1;
 
@@ -111,15 +112,22 @@
             })
         ]);
 
-        resultArea.replaceChildren(card);
+        if (motion?.handoffContent) motion.handoffContent(resultArea, card);
+        else resultArea.replaceChildren(card);
     }
 
     async function performAnalysis(formData) {
         const loadingDiv = document.getElementById('loading');
         const resultArea = document.getElementById('resultArea');
+        const textBtn = document.getElementById('analyzeTextBtn');
 
-        loadingDiv.style.display = 'block';
-        resultArea.replaceChildren();
+        loadingDiv.style.display = 'none';
+        if (motion?.renderSkeletonRows) motion.renderSkeletonRows(resultArea, 2, 64);
+        else {
+            loadingDiv.style.display = 'block';
+            resultArea.replaceChildren();
+        }
+        motion?.setButtonProgress(textBtn, 0.35, 'Analyzing...');
 
         try {
             const token = localStorage.getItem('realytics_token');
@@ -129,12 +137,14 @@
                 headers: headers,
                 body: formData
             });
+            motion?.setButtonProgress(textBtn, 0.85, 'Finalizing...');
             const data = await res.json();
             loadingDiv.style.display = 'none';
 
             if (data.limit_reached) {
                 remainingTrials = 0;
                 updateTrialUI();
+                resultArea.replaceChildren();
                 showToast(data.error || 'Trial limit reached.', 'error');
                 return;
             }
@@ -166,6 +176,8 @@
                     })
                 ])
             );
+        } finally {
+            motion?.clearButtonProgress(textBtn, 'Proceed & Analyze Text');
         }
     }
 
@@ -218,13 +230,13 @@
                     })
                 ])
             );
-            container.replaceChildren(...items);
+            if (motion?.handoffContent) motion.handoffContent(container, items);
+            else container.replaceChildren(...items);
         } catch (_) {
             container.replaceChildren();
         }
     }
 
-    // Tab switching
     document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -236,7 +248,6 @@
         });
     });
 
-    // File upload binding
     function bindDropzone(zoneId, inputId, mimePrefix, mediaType) {
         const zone = document.getElementById(zoneId);
         const input = document.getElementById(inputId);
@@ -304,6 +315,9 @@
             } catch (_) {}
         }
         updateTrialUI();
+        motion?.initTabPillGlide('.tabs', '.tab-btn');
+        motion?.bindMagneticButtons(document);
+        motion?.bindVelocityTilt('.workspace-shell', 2.5);
         loadRecentHistory();
     })();
 })();

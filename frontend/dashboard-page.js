@@ -5,6 +5,7 @@
     ? 'http://127.0.0.1:5000'
     : 'https://major-project-3b49.onrender.com';
     const { el, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
+    const motion = window.RealyticsMotion;
 
     let allHistory = [];
     let pendingDeleteIds = [];
@@ -198,6 +199,7 @@
         });
 
         tbody.replaceChildren(...rows);
+        motion?.bindToggleSquash(tbody);
         renderPagination(history.length);
         updateBulkActions();
     }
@@ -330,7 +332,17 @@
 
     document.getElementById('bulkExportBtn').addEventListener('click', exportCsv);
     document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
-    document.getElementById('confirmDeleteBtn').addEventListener('click', executeDelete);
+
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    if (motion?.bindHoldToDelete) {
+        motion.bindHoldToDelete(confirmDeleteBtn, {
+            durationMs: 900,
+            labelIdle: 'Delete',
+            onComplete: executeDelete
+        });
+    } else {
+        confirmDeleteBtn.addEventListener('click', executeDelete);
+    }
 
     ['typeFilter', 'resultFilter', 'startDate', 'endDate'].forEach((id) => {
         document.getElementById(id).addEventListener('change', () => { currentPage = 1; applyFilters(); });
@@ -346,6 +358,11 @@
 
     (async function init() {
         const user = await syncUserSession({ requireAuth: true });
-        if (user) loadHistory();
+        if (user) {
+            motion?.bindSearchExpand('.filters-bar', 'searchInput');
+            motion?.bindToggleSquash(document);
+            motion?.bindMagneticButtons(document);
+            loadHistory();
+        }
     })();
 })();

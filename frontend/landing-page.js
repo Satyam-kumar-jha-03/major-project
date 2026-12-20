@@ -2,6 +2,7 @@
     'use strict';
 
     const { el, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
+    const motion = window.RealyticsMotion;
     let currentUser = null;
 
     renderUnifiedHeader({ showSubtitle: true });
@@ -29,6 +30,7 @@
                     onClick: routeToApp
                 })
             );
+            motion?.bindMagneticButtons(area);
             return;
         }
 
@@ -77,5 +79,7 @@
     });
 
     renderDemoTab('image');
+    motion?.initTabPillGlide('.demo-tabs', '.demo-tab');
+    motion?.bindMagneticButtons(document);
     syncUserSession().then((u) => { currentUser = u; });
 })();

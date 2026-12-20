@@ -5,8 +5,11 @@
     ? 'http://127.0.0.1:5000'
     : 'https://major-project-3b49.onrender.com';
     const { showToast, renderUnifiedHeader } = window.RealyticsUI;
+    const motion = window.RealyticsMotion;
 
     renderUnifiedHeader();
+    motion?.bindMagneticButtons(document);
+    motion?.bindToggleSquash(document);
 
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
@@ -20,7 +23,6 @@
         errorDiv.className = msg ? 'alert-box error' : 'alert-box';
     }
 
-    // Login handler
     if (loginBtn) {
         async function handleLogin() {
             const email = emailInput.value.trim();
@@ -68,7 +70,6 @@
         });
     }
 
-    // Register handler
     if (registerBtn) {
         passwordInput.addEventListener('input', () => {
             const pw = passwordInput.value;
