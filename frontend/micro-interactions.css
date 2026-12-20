@@ -1,0 +1,154 @@
+/* REALYTICS — Micro-Interactions Layer */
+:root {
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-squash: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 1. Toggle squash (checkboxes, theme/mode toggles, switches) */
+.ry-squash-target {
+    transition: transform 180ms var(--ease-squash);
+    transform-origin: center;
+}
+.ry-squash-target:active,
+.ry-squash-target.is-squashing {
+    transform: scaleX(1.14) scaleY(0.84);
+}
+
+/* 2. Hold-to-delete (safer destructive actions for records & account) */
+.ry-hold-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    user-select: none;
+}
+.ry-hold-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: calc(var(--hold-progress, 0) * 100%);
+    background: rgba(220, 38, 38, 0.28);
+    transition: width 60ms linear;
+    z-index: -1;
+    pointer-events: none;
+}
+.ry-hold-btn.is-holding {
+    border-color: var(--cancel-bg);
+}
+
+/* 3. Magnetic buttons */
+.ry-magnetic {
+    transition: transform 220ms var(--ease-spring);
+    will-change: transform;
+}
+
+/* 4. Tab pill glide */
+.tabs,
+.demo-tabs {
+    position: relative;
+}
+.ry-tab-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 34px;
+    border-radius: 6px;
+    background-color: var(--brand-primary);
+    transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
+    width: var(--pill-w, 0px);
+    transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring);
+    pointer-events: none;
+    z-index: 0;
+}
+.tabs .tab-btn,
+.demo-tabs .demo-tab {
+    position: relative;
+    z-index: 1;
+}
+.tabs .tab-btn.active,
+.demo-tabs .demo-tab.active {
+    background-color: transparent;
+    color: var(--brand-primary-text);
+}
+
+/* 5. Skeleton handoff */
+.ry-skeleton {
+    background: linear-gradient(
+        90deg,
+        var(--bg-tertiary) 25%,
+        var(--bg-secondary) 50%,
+        var(--bg-tertiary) 75%
+    );
+    background-size: 200% 100%;
+    animation: ry-shimmer 1.2s infinite linear;
+    border-radius: 6px;
+}
+@keyframes ry-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.ry-handoff-enter {
+    animation: ry-handoff-in 260ms var(--ease-spring) both;
+}
+@keyframes ry-handoff-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 6. Button-to-progress */
+.ry-btn-progress {
+    position: relative;
+    overflow: hidden;
+}
+.ry-btn-progress::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: calc(var(--btn-progress, 0) * 100%);
+    background-color: currentColor;
+    opacity: 0.75;
+    transition: width 180ms ease-out;
+}
+
+/* 7. Origin-aware menu (profile dropdown) */
+.profile-dropdown {
+    transform-origin: var(--menu-origin-x, 85%) var(--menu-origin-y, 0%);
+    opacity: 0;
+    transform: scale(0.94) translateY(-4px);
+    transition: opacity 180ms var(--ease-spring), transform 200ms var(--ease-spring);
+    pointer-events: none;
+}
+.profile-section.active .profile-dropdown {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    pointer-events: auto;
+}
+
+/* 8. Search expand */
+.filters-bar #searchInput {
+    transition: flex-basis 240ms var(--ease-spring), box-shadow 180ms ease;
+}
+.filters-bar.is-search-expanded {
+    grid-template-columns: 120px 120px 130px 130px minmax(260px, 1.8fr) auto;
+}
+
+/* 9. Velocity tilt */
+.ry-velocity-tilt {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 140ms var(--ease-spring);
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ry-squash-target,
+    .ry-magnetic,
+    .ry-tab-pill,
+    .profile-dropdown,
+    .ry-velocity-tilt,
+    .filters-bar #searchInput {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+}
