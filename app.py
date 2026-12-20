@@ -776,6 +776,10 @@ def serve_frontend():
     """Serve the main frontend page"""
     return send_from_directory(str(FRONTEND_DIR), 'home.html')
 
+@app.route("/")
+def home():
+  return {"status": "ok", "message": "Backend is running"}
+
 
 @app.route('/<path:path>')
 def serve_static_files(path):
