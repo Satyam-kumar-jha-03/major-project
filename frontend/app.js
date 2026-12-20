@@ -12,9 +12,6 @@
     const MAX_UPL = 10;
     const WINDOW_MS = 60 * 60 * 1000;
 
-    /* ==========================================================================
-       1. Strict DOM Helper & Sanitization Utilities
-       ========================================================================== */
     function el(tag, attrs = {}, children = []) {
         const node = document.createElement(tag);
         for (const [key, val] of Object.entries(attrs)) {
@@ -46,9 +43,6 @@
         setTimeout(() => toast.remove(), 3200);
     }
 
-    /* ==========================================================================
-       2. Anti-Copy & Context Protection
-       ========================================================================== */
     document.addEventListener('contextmenu', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
         e.preventDefault();
@@ -80,9 +74,6 @@
         }
     });
 
-    /* ==========================================================================
-       3. Theme Management
-       ========================================================================== */
     function initTheme() {
         const saved = localStorage.getItem('theme') || 'dark';
         document.body.setAttribute('data-theme', saved);
@@ -96,9 +87,6 @@
         if (btn) btn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
     }
 
-    /* ==========================================================================
-       4. Avatar Upload & Rate Limiter
-       ========================================================================== */
     function checkRateLimit() {
         const now = Date.now();
         let log = [];
@@ -169,9 +157,6 @@
         input.click();
     }
 
-    /* ==========================================================================
-       5. Unified Header & Profile Dropdown Renderer
-       ========================================================================== */
     function renderUnifiedHeader(options = {}) {
         const mount = document.getElementById('appHeader');
         if (!mount) return;
@@ -231,10 +216,50 @@
             onClick: function () { toggleTheme(this); }
         });
 
-        // Auth Controls Container
         const notLoggedInDiv = el('div', { id: 'notLoggedIn', style: 'display: flex; gap: 8px;' }, [
             el('a', { href: '/login', className: 'btn btn-outline btn-sm', textContent: 'Sign In' }),
             el('a', { href: '/register', className: 'btn btn-primary btn-sm', textContent: 'Get Started' })
+        ]);
+
+        const dropdownEl = el('div', { className: 'profile-dropdown', id: 'profileDropdown' }, [
+            el('div', { className: 'dropdown-header' }, [
+                el('div', { className: 'dropdown-avatar-lg', id: 'userAvatarLg', textContent: 'U' }),
+                el('div', { className: 'dropdown-user-info' }, [
+                    el('div', { className: 'dropdown-user-name', id: 'userNameDisplay', textContent: 'User' }),
+                    el('div', { className: 'dropdown-user-email', id: 'userEmailDisplay', textContent: 'user@example.com' })
+                ])
+            ]),
+            el('div', { className: 'dropdown-nav' }, [
+                el('a', { href: '/dashboard', className: 'dropdown-item', textContent: 'Dashboard' }),
+                el('a', { href: '/app', className: 'dropdown-item', textContent: 'New Analysis' }),
+                el('button', {
+                    type: 'button',
+                    className: 'dropdown-item',
+                    onClick: (e) => {
+                        e.stopPropagation();
+                        triggerAvatarUpload();
+                    }
+                }, [
+                    el('span', { textContent: 'Change Photo' }),
+                    el('span', {
+                        id: 'avatarRateLabel',
+                        style: 'font-size: 11px; color: var(--text-muted);',
+                        textContent: `${checkRateLimit().remaining} left`
+                    })
+                ]),
+                el('div', { className: 'dropdown-divider' }),
+                el('button', {
+                    type: 'button',
+                    className: 'dropdown-item danger',
+                    id: 'logoutBtn',
+                    textContent: 'Sign Out',
+                    onClick: async () => {
+                        localStorage.removeItem('realytics_token');
+                        showToast('Signed out.');
+                        setTimeout(() => { window.location.href = '/'; }, 400);
+                    }
+                })
+            ])
         ]);
 
         const profileSection = el('div', { id: 'loggedIn', className: 'profile-section', style: 'display: none;' }, [
@@ -245,6 +270,7 @@
                 'aria-expanded': 'false',
                 onClick: (e) => {
                     e.stopPropagation();
+                    window.RealyticsMotion?.setMenuOriginFromEvent(e.currentTarget, dropdownEl, e);
                     const open = profileSection.classList.toggle('active');
                     e.currentTarget.setAttribute('aria-expanded', String(open));
                 }
@@ -253,46 +279,7 @@
                 el('span', { className: 'profile-name', id: 'userName', textContent: 'User' }),
                 el('span', { className: 'profile-chevron', textContent: '▼' })
             ]),
-            el('div', { className: 'profile-dropdown', id: 'profileDropdown' }, [
-                el('div', { className: 'dropdown-header' }, [
-                    el('div', { className: 'dropdown-avatar-lg', id: 'userAvatarLg', textContent: 'U' }),
-                    el('div', { className: 'dropdown-user-info' }, [
-                        el('div', { className: 'dropdown-user-name', id: 'userNameDisplay', textContent: 'User' }),
-                        el('div', { className: 'dropdown-user-email', id: 'userEmailDisplay', textContent: 'user@example.com' })
-                    ])
-                ]),
-                el('div', { className: 'dropdown-nav' }, [
-                    el('a', { href: '/dashboard', className: 'dropdown-item', textContent: 'Dashboard' }),
-                    el('a', { href: '/app', className: 'dropdown-item', textContent: 'New Analysis' }),
-                    el('button', {
-                        type: 'button',
-                        className: 'dropdown-item',
-                        onClick: (e) => {
-                            e.stopPropagation();
-                            triggerAvatarUpload();
-                        }
-                    }, [
-                        el('span', { textContent: 'Change Photo' }),
-                        el('span', {
-                            id: 'avatarRateLabel',
-                            style: 'font-size: 11px; color: var(--text-muted);',
-                            textContent: `${checkRateLimit().remaining} left`
-                        })
-                    ]),
-                    el('div', { className: 'dropdown-divider' }),
-                    el('button', {
-                        type: 'button',
-                        className: 'dropdown-item danger',
-                        id: 'logoutBtn',
-                        textContent: 'Sign Out',
-                        onClick: async () => {
-                            localStorage.removeItem('realytics_token');
-                            showToast('Signed out.');
-                            setTimeout(() => { window.location.href = '/'; }, 400);
-                        }
-                    })
-                ])
-            ])
+            dropdownEl
         ]);
 
         document.addEventListener('click', () => {
@@ -316,6 +303,8 @@
         ]);
 
         mount.replaceChildren(header);
+        window.RealyticsMotion?.bindToggleSquash(mount);
+        window.RealyticsMotion?.bindMagneticButtons(mount);
         checkModelStatus();
     }
 
