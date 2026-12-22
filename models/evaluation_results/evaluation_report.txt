@@ -2,25 +2,25 @@ AI GENERATED / REAL IMAGE CLASSIFIER
 MODEL EVALUATION REPORT
 ============================================================
 
-Model: C:\Users\prate\Desktop\major\models\image_classifier.keras
-Test dataset: C:\Users\prate\Desktop\major\dataset\test
+Model: C:\Users\Satyam\OneDrive\Desktop\major-project\models\best_ai_detector.keras
+Test dataset: C:\Users\Satyam\OneDrive\Desktop\major-project\dataset\test
 
 METRICS
 ------------------------------------------------------------
-accuracy: 0.7901049475262368
-precision: 0.7752489331436699
-recall_sensitivity: 0.8170914542728636
-specificity: 0.7631184407796102
-f1_score: 0.7956204379562044
-roc_auc: 0.8726828489803073
-average_precision_pr_auc: 0.8721721865193783
+accuracy: 0.5056221889055472
+precision: 0.503288031565103
+recall_sensitivity: 0.8605697151424287
+specificity: 0.15067466266866567
+f1_score: 0.6351313969571231
+roc_auc: 0.5470679203127072
+average_precision_pr_auc: 0.5512398870156399
 threshold: 0.5
 
 confusion_matrix:
-  true_negative: 1018
-  false_positive: 316
-  false_negative: 244
-  true_positive: 1090
+  true_negative: 201
+  false_positive: 1133
+  false_negative: 186
+  true_positive: 1148
 
 dataset:
   total: 2668
@@ -32,9 +32,9 @@ CLASSIFICATION REPORT
 ------------------------------------------------------------
               precision    recall  f1-score   support
 
-        real     0.8067    0.7631    0.7843      1334
-        fake     0.7752    0.8171    0.7956      1334
+        real     0.5194    0.1507    0.2336      1334
+        fake     0.5033    0.8606    0.6351      1334
 
-    accuracy                         0.7901      2668
-   macro avg     0.7910    0.7901    0.7900      2668
-weighted avg     0.7910    0.7901    0.7900      2668
+    accuracy                         0.5056      2668
+   macro avg     0.5113    0.5056    0.4344      2668
+weighted avg     0.5113    0.5056    0.4344      2668

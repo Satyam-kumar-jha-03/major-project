@@ -2,7 +2,7 @@
 Model Evaluation Script
 =======================
 
-Evaluates image_classifier.keras for Real vs Fake classification.
+Evaluates best_ai_detector.keras for Real vs Fake classification.
 
 Expected model:
     C:/Users/prate/Desktop/major/models/image_classifier.keras
@@ -46,7 +46,7 @@ import matplotlib.pyplot as plt
 BASE_DIR = Path(__file__).resolve().parent
 
 # Model is in the SAME folder as eval.py
-MODEL_PATH = BASE_DIR / "image_classifier.keras"
+MODEL_PATH = BASE_DIR / "best_ai_detector.keras"
 
 # Change this if your test dataset is somewhere else
 TEST_DIR = BASE_DIR / "dataset" / "test"
@@ -55,7 +55,7 @@ TEST_DIR = BASE_DIR / "dataset" / "test"
 OUTPUT_DIR = BASE_DIR / "evaluation_results"
 
 # Model input size
-IMG_SIZE = (224, 224)
+IMG_SIZE = (256, 256)
 
 # Batch size for evaluation
 BATCH_SIZE = 32

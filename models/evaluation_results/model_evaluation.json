@@ -1,9 +1,9 @@
 {
-    "model_path": "C:\\Users\\prate\\Desktop\\major\\models\\image_classifier.keras",
-    "test_directory": "C:\\Users\\prate\\Desktop\\major\\dataset\\test",
+    "model_path": "C:\\Users\\Satyam\\OneDrive\\Desktop\\major-project\\models\\best_ai_detector.keras",
+    "test_directory": "C:\\Users\\Satyam\\OneDrive\\Desktop\\major-project\\dataset\\test",
     "image_size": [
-        224,
-        224
+        256,
+        256
     ],
     "class_names": [
         "real",
@@ -11,19 +11,19 @@
     ],
     "positive_class": "fake",
     "metrics": {
-        "accuracy": 0.7901049475262368,
-        "precision": 0.7752489331436699,
-        "recall_sensitivity": 0.8170914542728636,
-        "specificity": 0.7631184407796102,
-        "f1_score": 0.7956204379562044,
-        "roc_auc": 0.8726828489803073,
-        "average_precision_pr_auc": 0.8721721865193783,
+        "accuracy": 0.5056221889055472,
+        "precision": 0.503288031565103,
+        "recall_sensitivity": 0.8605697151424287,
+        "specificity": 0.15067466266866567,
+        "f1_score": 0.6351313969571231,
+        "roc_auc": 0.5470679203127072,
+        "average_precision_pr_auc": 0.5512398870156399,
         "threshold": 0.5,
         "confusion_matrix": {
-            "true_negative": 1018,
-            "false_positive": 316,
-            "false_negative": 244,
-            "true_positive": 1090
+            "true_negative": 201,
+            "false_positive": 1133,
+            "false_negative": 186,
+            "true_positive": 1148
         },
         "dataset": {
             "total": 2668,
