@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"><title>REALYTICS | Create Account</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <title>REALYTICS | Create Account</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="micro-interactions.css">
     <style>
         .auth-wrapper {
-            min-height: calc(100vh - 63px);
+            min-height: calc(100vh - 64px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -17,10 +18,15 @@
         .auth-card {
             width: 100%;
             max-width: 420px;
+            border-radius: var(--radius-lg);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+            padding: 30px 28px;
         }
         .auth-card h1 {
-            font-size: 22px;
+            font-size: 23px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             color: var(--text-primary);
             margin-bottom: 6px;
         }
@@ -29,29 +35,28 @@
             color: var(--text-muted);
             margin-bottom: 24px;
         }
-        .form-field {
-            margin-bottom: 14px;
-        }
+        .form-field { margin-bottom: 14px; }
         .strength-bars {
             display: flex;
-            gap: 4px;
+            gap: 5px;
             height: 4px;
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
         .strength-bars div {
             flex: 1;
-            background-color: var(--border-strong);
-            border-radius: 2px;
+            background-color: var(--bg-tertiary);
+            border-radius: 999px;
+            transition: background-color 220ms ease;
         }
         .strength-text {
             font-size: 11px;
             color: var(--text-muted);
             display: block;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
         .alert-box {
             padding: 10px 12px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             font-size: 12px;
             margin-bottom: 16px;
             display: none;
@@ -61,32 +66,32 @@
             background-color: var(--cancel-tint);
             border: 1px solid var(--cancel-border);
             color: var(--cancel-bg);
+            animation: ry-panel-in 240ms var(--ease-out-expo) both;
         }
         .alert-box.success {
             display: block;
             background-color: var(--confirm-tint);
             border: 1px solid var(--confirm-border);
             color: var(--confirm-bg);
+            animation: ry-panel-in 240ms var(--ease-out-expo) both;
         }
         .auth-footer {
-            margin-top: 20px;
+            margin-top: 22px;
             padding-top: 16px;
             border-top: 1px solid var(--border-color);
             font-size: 12px;
             text-align: center;
             color: var(--text-muted);
         }
-        .auth-footer a {
-            color: var(--text-primary);
-            text-decoration: underline;
-        }
+        .auth-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        .auth-footer a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
     <div id="appHeader"></div>
 
     <main class="auth-wrapper">
-        <div class="card auth-card">
+        <div class="card auth-card ry-handoff-enter">
             <h1>Create Account</h1>
             <p class="auth-subtitle">Register for unlimited media verification and audit trails</p>
 
@@ -110,7 +115,7 @@
 
             <div style="display: flex; gap: 10px;">
                 <a href="/" class="btn btn-outline" style="flex: 1;">Cancel</a>
-                <button type="button" class="btn btn-confirm" id="registerBtn" style="flex: 2;">Confirm & Create Account</button>
+                <button type="button" class="btn btn-confirm" id="registerBtn" style="flex: 2;">Confirm &amp; Create Account</button>
             </div>
 
             <div class="auth-footer">

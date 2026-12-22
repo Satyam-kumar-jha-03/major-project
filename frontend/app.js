@@ -1,12 +1,15 @@
 /**
- * REALYTICS — Unified Header, Profile Menu, DOM Sanitization & Anti-Copy Protection
+ * REALYTICS — Core UI Engine
+ * Unified glass header, SVG helpers, smooth navigation, profile menu,
+ * DOM sanitization (zero innerHTML), and theme persistence.
  */
 (function () {
     'use strict';
 
     const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
-    ? 'http://127.0.0.1:5000'
-    : 'https://major-project-3b49.onrender.com';
+        ? 'http://127.0.0.1:5000'
+        : 'https://major-project-3b49.onrender.com';
+
     const AVATAR_KEY = 'ry_avatar_img';
     const RATE_KEY = 'ry_avatar_uploads';
     const MAX_UPL = 10;
@@ -34,24 +37,73 @@
         return node;
     }
 
+    function svgEl(tag, attrs = {}, children = []) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const node = document.createElementNS(ns, tag);
+        for (const [key, val] of Object.entries(attrs)) {
+            if (val !== null && val !== undefined) node.setAttribute(key, String(val));
+        }
+        for (const child of children) {
+            if (child instanceof Node) node.appendChild(child);
+        }
+        return node;
+    }
+
+    function createThemeIcon(theme) {
+        if (theme === 'light') {
+            return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [
+                svgEl('path', { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' })
+            ]);
+        }
+        return svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [
+            svgEl('circle', { cx: '12', cy: '12', r: '4' }),
+            svgEl('path', { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41' })
+        ]);
+    }
+
+    let toastTimer = null;
     function showToast(message, type = 'info') {
         const existing = document.querySelector('.toast');
         if (existing) existing.remove();
+        clearTimeout(toastTimer);
+
         const cls = type === 'error' ? 'toast toast-error' : type === 'success' ? 'toast toast-success' : 'toast';
-        const toast = el('div', { className: cls, textContent: String(message) });
+        const toast = el('div', { className: cls, role: 'status', textContent: String(message) });
         document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 3200);
+
+        toastTimer = setTimeout(() => {
+            toast.classList.add('is-leaving');
+            setTimeout(() => toast.remove(), 220);
+        }, 3000);
     }
 
+    /* Smooth internal navigation bar */
+    function initSmoothNavigation() {
+        let bar = document.querySelector('.ry-route-bar');
+        if (!bar) {
+            bar = el('div', { className: 'ry-route-bar', 'aria-hidden': 'true' });
+            document.body.prepend(bar);
+        }
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            const href = link.getAttribute('href') || '';
+            if (!href.startsWith('/') || href.startsWith('//') || href === window.location.pathname) return;
+            e.preventDefault();
+            bar.classList.add('is-active');
+            document.body.classList.add('ry-page-leaving');
+            window.setTimeout(() => { window.location.href = href; }, 140);
+        });
+    }
+
+    /* Anti-copy hardening (keeps inputs & verifiable outputs selectable) */
     document.addEventListener('contextmenu', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
         e.preventDefault();
     });
 
     document.addEventListener('dragstart', (e) => {
-        if (e.target.tagName === 'IMG') {
-            e.preventDefault();
-        }
+        if (e.target.tagName === 'IMG') e.preventDefault();
     });
 
     document.addEventListener('copy', (e) => {
@@ -65,7 +117,6 @@
         const key = e.key.toLowerCase();
         const ctrl = e.ctrlKey || e.metaKey;
         const isFormField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-
         if (!isFormField && ctrl && ['u', 's', 'p', 'c', 'a'].includes(key)) {
             e.preventDefault();
         }
@@ -80,11 +131,16 @@
     }
 
     function toggleTheme(btn) {
-        const current = document.body.getAttribute('data-theme');
+        const current = document.body.getAttribute('data-theme') || 'dark';
         const next = current === 'dark' ? 'light' : 'dark';
         document.body.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
-        if (btn) btn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
+        if (btn) {
+            btn.replaceChildren(
+                createThemeIcon(next),
+                el('span', { textContent: next === 'light' ? 'Dark' : 'Light' })
+            );
+        }
     }
 
     function checkRateLimit() {
@@ -121,12 +177,7 @@
             showToast(`Rate limit reached. Try again in ${mins} min.`, 'error');
             return;
         }
-
-        const input = el('input', {
-            type: 'file',
-            accept: 'image/png,image/jpeg,image/webp'
-        });
-
+        const input = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
         input.addEventListener('change', () => {
             const file = input.files?.[0];
             if (!file) return;
@@ -138,7 +189,6 @@
                 showToast('Image must be under 2 MB.', 'error');
                 return;
             }
-
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const dataUrl = String(ev.target?.result || '');
@@ -153,7 +203,6 @@
             };
             reader.readAsDataURL(file);
         });
-
         input.click();
     }
 
@@ -165,7 +214,7 @@
         const currentTheme = document.body.getAttribute('data-theme') || 'dark';
 
         const brandSubtitle = options.showSubtitle
-            ? [el('span', { className: 'logo-subtext', textContent: 'Enterprise Content Authentication' })]
+            ? [el('span', { className: 'logo-subtext', textContent: 'Content Authentication' })]
             : [];
 
         const logoLink = el('a', { href: '/', className: 'logo-link' }, [
@@ -181,7 +230,11 @@
 
         const nav = el('nav', { className: 'main-nav', 'aria-label': 'Primary Navigation' },
             navItems.map((item) => {
-                const isActive = path === item.href || (item.href === '/app' && path.endsWith('home.html')) || (item.href === '/dashboard' && path.endsWith('dashboard.html'));
+                const isActive =
+                    path === item.href ||
+                    (item.href === '/' && path.endsWith('homes.html')) ||
+                    (item.href === '/app' && path.endsWith('home.html')) ||
+                    (item.href === '/dashboard' && path.endsWith('dashboard.html'));
                 return el('a', {
                     href: item.href,
                     className: isActive ? 'nav-link active' : 'nav-link',
@@ -197,24 +250,34 @@
                     type: 'button',
                     className: 'btn btn-outline btn-sm',
                     id: 'sidebarToggleBtn',
-                    textContent: 'History',
+                    title: 'Toggle recent history panel',
                     onClick: options.onToggleSidebar
-                })
+                }, [
+                    svgEl('svg', { width: '14', height: '14', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [
+                        svgEl('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2' }),
+                        svgEl('line', { x1: '15', y1: '3', x2: '15', y2: '21' })
+                    ]),
+                    el('span', { textContent: 'History' })
+                ])
             );
         }
         headerLeftChildren.push(logoLink, nav);
 
-        const statusDot = el('span', { className: 'status-dot' });
-        const statusText = el('span', { id: 'modelStatusText', textContent: 'Checking...' });
-        const modelStatus = el('div', { id: 'modelStatus', className: 'model-status' }, [statusDot, statusText]);
+        const modelStatus = el('div', { id: 'modelStatus', className: 'model-status' }, [
+            el('span', { className: 'status-dot' }),
+            el('span', { id: 'modelStatusText', textContent: 'Checking...' })
+        ]);
 
         const themeBtn = el('button', {
             type: 'button',
             className: 'theme-toggle',
             id: 'themeToggle',
-            textContent: currentTheme === 'light' ? 'Dark Mode' : 'Light Mode',
+            'aria-label': 'Toggle theme',
             onClick: function () { toggleTheme(this); }
-        });
+        }, [
+            createThemeIcon(currentTheme),
+            el('span', { textContent: currentTheme === 'light' ? 'Dark' : 'Light' })
+        ]);
 
         const notLoggedInDiv = el('div', { id: 'notLoggedIn', style: 'display: flex; gap: 8px;' }, [
             el('a', { href: '/login', className: 'btn btn-outline btn-sm', textContent: 'Sign In' }),
@@ -253,10 +316,10 @@
                     className: 'dropdown-item danger',
                     id: 'logoutBtn',
                     textContent: 'Sign Out',
-                    onClick: async () => {
+                    onClick: () => {
                         localStorage.removeItem('realytics_token');
                         showToast('Signed out.');
-                        setTimeout(() => { window.location.href = '/'; }, 400);
+                        setTimeout(() => { window.location.href = '/'; }, 380);
                     }
                 })
             ])
@@ -288,23 +351,22 @@
             if (btn) btn.setAttribute('aria-expanded', 'false');
         });
 
-        const headerRight = el('div', { className: 'header-right' }, [
-            modelStatus,
-            themeBtn,
-            notLoggedInDiv,
-            profileSection
-        ]);
-
         const header = el('header', { className: 'site-header' }, [
             el('div', { className: 'header-inner' }, [
                 el('div', { className: 'header-left' }, headerLeftChildren),
-                headerRight
+                el('div', { className: 'header-right' }, [
+                    modelStatus,
+                    themeBtn,
+                    notLoggedInDiv,
+                    profileSection
+                ])
             ])
         ]);
 
         mount.replaceChildren(header);
         window.RealyticsMotion?.bindToggleSquash(mount);
         window.RealyticsMotion?.bindMagneticButtons(mount);
+        initSmoothNavigation();
         checkModelStatus();
     }
 
@@ -338,10 +400,7 @@
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             const res = await fetch(`${API_BASE}/api/me`, { headers });
             if (!res.ok) {
-                if (requireAuth) {
-                    window.location.href = '/login';
-                    return null;
-                }
+                if (requireAuth) { window.location.href = '/login'; return null; }
                 return null;
             }
             const data = await res.json();
@@ -370,7 +429,6 @@
             setSafeText('userNameDisplay', displayName);
             setSafeText('userEmailDisplay', email);
             applySavedAvatar();
-
             return data.user;
         } catch (_) {
             if (requireAuth) window.location.href = '/login';
@@ -382,6 +440,7 @@
 
     window.RealyticsUI = {
         el,
+        svgEl,
         showToast,
         renderUnifiedHeader,
         syncUserSession,

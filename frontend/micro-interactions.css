@@ -1,20 +1,40 @@
-/* REALYTICS — Micro-Interactions Layer */
+/* ==========================================================================
+   REALYTICS — Micro-Interactions & Motion Layer
+   Moderate, tactile animations respecting prefers-reduced-motion
+   ========================================================================== */
 :root {
     --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-squash: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 1. Toggle squash (checkboxes, theme/mode toggles, switches) */
+/* 1. Scroll & Staggered Reveal */
+.ry-reveal {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 520ms var(--ease-out-expo), transform 520ms var(--ease-out-expo);
+    will-change: opacity, transform;
+}
+.ry-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+.ry-reveal-delay-1 { transition-delay: 60ms; }
+.ry-reveal-delay-2 { transition-delay: 120ms; }
+.ry-reveal-delay-3 { transition-delay: 180ms; }
+.ry-reveal-delay-4 { transition-delay: 240ms; }
+
+/* 2. Toggle squash (theme toggle, checkboxes) */
 .ry-squash-target {
     transition: transform 180ms var(--ease-squash);
     transform-origin: center;
 }
 .ry-squash-target:active,
 .ry-squash-target.is-squashing {
-    transform: scaleX(1.14) scaleY(0.84);
+    transform: scaleX(1.09) scaleY(0.89);
 }
 
-/* 2. Hold-to-delete (safer destructive actions for records & account) */
+/* 3. Hold-to-delete progress fill */
 .ry-hold-btn {
     position: relative;
     overflow: hidden;
@@ -26,22 +46,22 @@
     position: absolute;
     inset: 0;
     width: calc(var(--hold-progress, 0) * 100%);
-    background: rgba(220, 38, 38, 0.28);
-    transition: width 60ms linear;
+    background: rgba(255, 255, 255, 0.24);
+    transition: width 55ms linear;
     z-index: -1;
     pointer-events: none;
 }
 .ry-hold-btn.is-holding {
-    border-color: var(--cancel-bg);
+    transform: scale(0.985);
 }
 
-/* 3. Magnetic buttons */
+/* 4. Subtle magnetic pull for primary CTAs */
 .ry-magnetic {
-    transition: transform 220ms var(--ease-spring);
+    transition: transform 220ms var(--ease-spring), background-color 180ms ease, box-shadow 200ms ease;
     will-change: transform;
 }
 
-/* 4. Tab pill glide */
+/* 5. Sliding Tab Pill Glide */
 .tabs,
 .demo-tabs {
     position: relative;
@@ -51,11 +71,12 @@
     top: 0;
     left: 0;
     height: 34px;
-    border-radius: 6px;
+    border-radius: 7px;
     background-color: var(--brand-primary);
+    box-shadow: var(--shadow-sm);
     transform: translate3d(var(--pill-x, 0px), var(--pill-y, 0px), 0);
     width: var(--pill-w, 0px);
-    transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring);
+    transition: transform 300ms var(--ease-spring), width 300ms var(--ease-spring), height 220ms ease;
     pointer-events: none;
     z-index: 0;
 }
@@ -63,38 +84,48 @@
 .demo-tabs .demo-tab {
     position: relative;
     z-index: 1;
+    transition: color 200ms ease;
 }
 .tabs .tab-btn.active,
 .demo-tabs .demo-tab.active {
-    background-color: transparent;
+    background-color: transparent !important;
     color: var(--brand-primary-text);
 }
 
-/* 5. Skeleton handoff */
+/* 6. Panel fade + slide on tab switch */
+.ry-panel-enter {
+    animation: ry-panel-in 280ms var(--ease-out-expo) both;
+}
+@keyframes ry-panel-in {
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 7. Skeleton shimmer & content handoff */
 .ry-skeleton {
     background: linear-gradient(
         90deg,
         var(--bg-tertiary) 25%,
-        var(--bg-secondary) 50%,
+        var(--bg-elevated) 50%,
         var(--bg-tertiary) 75%
     );
     background-size: 200% 100%;
-    animation: ry-shimmer 1.2s infinite linear;
-    border-radius: 6px;
+    animation: ry-shimmer 1.35s infinite linear;
+    border-radius: 8px;
 }
 @keyframes ry-shimmer {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
 }
 .ry-handoff-enter {
-    animation: ry-handoff-in 260ms var(--ease-spring) both;
+    animation: ry-handoff-in 320ms var(--ease-out-expo) both;
 }
 @keyframes ry-handoff-in {
-    from { opacity: 0; transform: translateY(6px) scale(0.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* 6. Button-to-progress */
+/* 8. Button-to-progress indicator */
 .ry-btn-progress {
     position: relative;
     overflow: hidden;
@@ -106,47 +137,130 @@
     bottom: 0;
     height: 3px;
     width: calc(var(--btn-progress, 0) * 100%);
-    background-color: currentColor;
-    opacity: 0.75;
-    transition: width 180ms ease-out;
+    background-color: var(--accent);
+    transition: width 200ms var(--ease-out-expo);
 }
 
-/* 7. Origin-aware menu (profile dropdown) */
-.profile-dropdown {
-    transform-origin: var(--menu-origin-x, 85%) var(--menu-origin-y, 0%);
-    opacity: 0;
-    transform: scale(0.94) translateY(-4px);
-    transition: opacity 180ms var(--ease-spring), transform 200ms var(--ease-spring);
-    pointer-events: none;
-}
-.profile-section.active .profile-dropdown {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-    pointer-events: auto;
-}
-
-/* 8. Search expand */
-.filters-bar #searchInput {
-    transition: flex-basis 240ms var(--ease-spring), box-shadow 180ms ease;
+/* 9. Expanding search input on dashboard */
+.filters-bar {
+    transition: grid-template-columns 300ms var(--ease-out-expo);
 }
 .filters-bar.is-search-expanded {
-    grid-template-columns: 120px 120px 130px 130px minmax(260px, 1.8fr) auto;
+    grid-template-columns: 128px 128px 134px 134px minmax(240px, 1.9fr) auto;
 }
 
-/* 9. Velocity tilt */
-.ry-velocity-tilt {
-    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 140ms var(--ease-spring);
-    will-change: transform;
+/* 10. Forensic Scan Line Animation (shown during analysis) */
+.ry-scan-box {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--accent-border);
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    text-align: center;
+}
+.ry-scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    box-shadow: 0 0 18px var(--accent-border);
+    animation: ry-scan-sweep 1.8s var(--ease-smooth) infinite;
+    pointer-events: none;
+}
+@keyframes ry-scan-sweep {
+    0% { top: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+}
+.ry-scan-steps {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+}
+.ry-scan-step {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 220ms ease;
+}
+.ry-scan-step.is-active {
+    color: var(--accent);
+    font-weight: 600;
+}
+.ry-scan-step.is-done {
+    color: var(--confirm-bg);
 }
 
+/* 11. Animated Confidence Ring & Fill */
+.ry-score-ring {
+    width: 96px;
+    height: 96px;
+    transform: rotate(-90deg);
+}
+.ry-score-ring-track {
+    fill: none;
+    stroke: var(--bg-tertiary);
+    stroke-width: 7;
+}
+.ry-score-ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 800ms var(--ease-out-expo);
+}
+.ry-score-ring-fill.is-ai { stroke: var(--cancel-bg); }
+.ry-score-ring-fill.is-human { stroke: var(--confirm-bg); }
+
+/* 12. Animated FAQ Accordion */
+.faq-answer-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 300ms var(--ease-out-expo);
+}
+.faq-item.open .faq-answer-wrap {
+    grid-template-rows: 1fr;
+}
+.faq-answer-inner {
+    overflow: hidden;
+}
+.faq-icon {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 280ms var(--ease-out-expo), border-color 200ms ease, color 200ms ease;
+}
+.faq-item.open .faq-icon {
+    transform: rotate(45deg);
+    border-color: var(--accent-border);
+    color: var(--accent);
+}
+
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+    .ry-reveal { opacity: 1; transform: none; }
+    .ry-scan-line { display: none; }
     .ry-squash-target,
     .ry-magnetic,
     .ry-tab-pill,
     .profile-dropdown,
-    .ry-velocity-tilt,
-    .filters-bar #searchInput {
+    .faq-answer-wrap,
+    .faq-icon,
+    .ry-score-ring-fill {
         transition: none !important;
         animation: none !important;
         transform: none !important;

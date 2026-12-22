@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"><title>REALYTICS | Sign In</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <title>REALYTICS | Sign In</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="micro-interactions.css">
     <style>
         .auth-wrapper {
-            min-height: calc(100vh - 63px);
+            min-height: calc(100vh - 64px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -17,10 +18,15 @@
         .auth-card {
             width: 100%;
             max-width: 420px;
+            border-radius: var(--radius-lg);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+            padding: 30px 28px;
         }
         .auth-card h1 {
-            font-size: 22px;
+            font-size: 23px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             color: var(--text-primary);
             margin-bottom: 6px;
         }
@@ -29,29 +35,20 @@
             color: var(--text-muted);
             margin-bottom: 24px;
         }
-        .form-field {
-            margin-bottom: 14px;
-        }
+        .form-field { margin-bottom: 14px; }
         .form-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
             font-size: 12px;
         }
-        .form-row label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-        .form-row a, .auth-footer a {
-            color: var(--text-primary);
-            text-decoration: underline;
-        }
+        .form-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .form-row a, .auth-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        .form-row a:hover, .auth-footer a:hover { text-decoration: underline; }
         .alert-box {
             padding: 10px 12px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
             font-size: 12px;
             margin-bottom: 16px;
             display: none;
@@ -61,9 +58,10 @@
             background-color: var(--cancel-tint);
             border: 1px solid var(--cancel-border);
             color: var(--cancel-bg);
+            animation: ry-panel-in 240ms var(--ease-out-expo) both;
         }
         .auth-footer {
-            margin-top: 20px;
+            margin-top: 22px;
             padding-top: 16px;
             border-top: 1px solid var(--border-color);
             font-size: 12px;
@@ -76,7 +74,7 @@
     <div id="appHeader"></div>
 
     <main class="auth-wrapper">
-        <div class="card auth-card">
+        <div class="card auth-card ry-handoff-enter">
             <h1>Sign In</h1>
             <p class="auth-subtitle">Access your REALYTICS authentication workspace</p>
 

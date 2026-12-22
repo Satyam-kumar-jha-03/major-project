@@ -1,3 +1,7 @@
+/**
+ * REALYTICS — Motion & Micro-Interaction Engine
+ * Clean, moderate, accessible animations with prefers-reduced-motion support.
+ */
 (function () {
     'use strict';
 
@@ -22,7 +26,7 @@
     }
 
     /* 2. Hold-to-delete */
-    function bindHoldToDelete(button, { durationMs = 900, labelIdle, onComplete } = {}) {
+    function bindHoldToDelete(button, { durationMs = 850, labelIdle, onComplete } = {}) {
         if (!button || button.dataset.ryHoldBound) return;
         button.dataset.ryHoldBound = '1';
         button.classList.add('ry-hold-btn');
@@ -45,7 +49,7 @@
             if (!startTime) startTime = now;
             const progress = Math.min(1, (now - startTime) / durationMs);
             button.style.setProperty('--hold-progress', progress.toFixed(3));
-            button.textContent = `Hold to delete (${Math.ceil((1 - progress) * (durationMs / 1000) * 10) / 10}s)`;
+            button.textContent = `Hold (${Math.ceil((1 - progress) * (durationMs / 1000) * 10) / 10}s)`;
             if (progress >= 1) {
                 completed = true;
                 reset();
@@ -57,7 +61,8 @@
         };
 
         button.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 || button.disabled || reducedMotion()) return;
+            if (e.button !== 0 || button.disabled) return;
+            if (reducedMotion()) { onComplete?.(); return; }
             completed = false;
             button.classList.add('is-holding');
             rafId = requestAnimationFrame(tick);
@@ -67,8 +72,8 @@
         });
     }
 
-    /* 3. Magnetic buttons */
-    function bindMagneticButtons(root = document, strength = 0.22) {
+    /* 3. Subtle magnetic buttons */
+    function bindMagneticButtons(root = document, strength = 0.14) {
         if (reducedMotion()) return;
         root.querySelectorAll('.btn-primary, .btn-confirm, #analyzeTextBtn, #loginBtn, #registerBtn').forEach((btn) => {
             if (btn.dataset.ryMagBound) return;
@@ -87,7 +92,7 @@
         });
     }
 
-    /* 4. Tab pill glide */
+    /* 4. Sliding Tab Pill Glide with ResizeObserver */
     function initTabPillGlide(containerSelector, btnSelector) {
         const container = document.querySelector(containerSelector);
         if (!container) return;
@@ -105,15 +110,20 @@
             if (!active) return;
             const cRect = container.getBoundingClientRect();
             const aRect = active.getBoundingClientRect();
-            pill.style.setProperty('--pill-x', `${aRect.left - cRect.left}px`);
-            pill.style.setProperty('--pill-y', `${aRect.top - cRect.top}px`);
-            pill.style.setProperty('--pill-w', `${aRect.width}px`);
-            pill.style.height = `${aRect.height}px`;
+            pill.style.setProperty('--pill-x', `${(aRect.left - cRect.left).toFixed(1)}px`);
+            pill.style.setProperty('--pill-y', `${(aRect.top - cRect.top).toFixed(1)}px`);
+            pill.style.setProperty('--pill-w', `${aRect.width.toFixed(1)}px`);
+            pill.style.height = `${aRect.height.toFixed(1)}px`;
         };
 
         sync();
+        requestAnimationFrame(sync);
         container.addEventListener('click', () => requestAnimationFrame(sync));
         window.addEventListener('resize', sync, { passive: true });
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => requestAnimationFrame(sync));
+            ro.observe(container);
+        }
         return sync;
     }
 
@@ -134,7 +144,12 @@
     function handoffContent(targetEl, nodes) {
         if (!targetEl) return;
         const arr = Array.isArray(nodes) ? nodes : [nodes];
-        arr.forEach((n) => n?.classList?.add('ry-handoff-enter'));
+        arr.forEach((n, idx) => {
+            if (n?.classList) {
+                n.classList.add('ry-handoff-enter');
+                if (idx < 6) n.style.animationDelay = `${idx * 35}ms`;
+            }
+        });
         targetEl.replaceChildren(...arr);
     }
 
@@ -158,7 +173,7 @@
     function setMenuOriginFromEvent(triggerEl, dropdownEl, event) {
         if (!triggerEl || !dropdownEl) return;
         const rect = triggerEl.getBoundingClientRect();
-        const x = event?.clientX ? ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100 : 80;
+        const x = event?.clientX ? ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100 : 85;
         const y = event?.clientY ? ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100 : 0;
         dropdownEl.style.setProperty('--menu-origin-x', `${Math.max(0, Math.min(100, x)).toFixed(1)}%`);
         dropdownEl.style.setProperty('--menu-origin-y', `${Math.max(0, Math.min(100, y)).toFixed(1)}%`);
@@ -180,40 +195,55 @@
         input.addEventListener('input', update);
     }
 
-    /* 9. Velocity tilt */
-    function bindVelocityTilt(containerSelector = '.workspace-shell', maxDeg = 4) {
-        if (reducedMotion()) return;
-        const container = document.querySelector(containerSelector);
-        if (!container || container.dataset.ryTiltBound) return;
-        container.dataset.ryTiltBound = '1';
-        container.classList.add('ry-velocity-tilt');
+    /* 9. Scroll-triggered reveals */
+    function initScrollReveals(root = document) {
+        const els = root.querySelectorAll('.ry-reveal');
+        if (!els.length) return;
+        if (reducedMotion() || typeof IntersectionObserver === 'undefined') {
+            els.forEach((e) => e.classList.add('is-visible'));
+            return;
+        }
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+        els.forEach((e) => io.observe(e));
+    }
 
-        let lastX = null;
-        let lastY = null;
-        let resetTimer = null;
+    /* 10. Animated number count-up */
+    function animateCountUp(el, target, { duration = 850, decimals = 0, prefix = '', suffix = '', useCommas = true } = {}) {
+        if (!el) return;
+        const format = (val) => {
+            const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val));
+            const num = useCommas ? Number(fixed).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : fixed;
+            return `${prefix}${num}${suffix}`;
+        };
+        if (reducedMotion() || Number.isNaN(target)) {
+            el.textContent = format(target);
+            return;
+        }
+        let start = null;
+        const step = (ts) => {
+            if (!start) start = ts;
+            const p = Math.min(1, (ts - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = format(target * eased);
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = format(target);
+        };
+        requestAnimationFrame(step);
+    }
 
-        container.addEventListener('pointermove', (e) => {
-            if (lastX === null) {
-                lastX = e.clientX;
-                lastY = e.clientY;
-                return;
-            }
-            const vx = Math.max(-1, Math.min(1, (e.clientX - lastX) / 28));
-            const vy = Math.max(-1, Math.min(1, (e.clientY - lastY) / 28));
-            lastX = e.clientX;
-            lastY = e.clientY;
-
-            container.style.setProperty('--tilt-y', `${(vx * maxDeg).toFixed(2)}deg`);
-            container.style.setProperty('--tilt-x', `${(-vy * maxDeg).toFixed(2)}deg`);
-
-            clearTimeout(resetTimer);
-            resetTimer = window.setTimeout(() => {
-                container.style.setProperty('--tilt-x', '0deg');
-                container.style.setProperty('--tilt-y', '0deg');
-                lastX = null;
-                lastY = null;
-            }, 120);
-        }, { passive: true });
+    /* 11. Panel entrance replay */
+    function animatePanel(el) {
+        if (!el || reducedMotion()) return;
+        el.classList.remove('ry-panel-enter');
+        void el.offsetWidth;
+        el.classList.add('ry-panel-enter');
     }
 
     window.RealyticsMotion = {
@@ -227,6 +257,8 @@
         clearButtonProgress,
         setMenuOriginFromEvent,
         bindSearchExpand,
-        bindVelocityTilt
+        initScrollReveals,
+        animateCountUp,
+        animatePanel
     };
 })();

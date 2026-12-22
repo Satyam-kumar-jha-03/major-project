@@ -2,17 +2,40 @@
     'use strict';
 
     const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
-    ? 'http://127.0.0.1:5000'
-    : 'https://major-project-3b49.onrender.com';
-    const { el, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
+        ? 'http://127.0.0.1:5000'
+        : 'https://major-project-3b49.onrender.com';
+
+    const { el, svgEl, showToast, renderUnifiedHeader, syncUserSession } = window.RealyticsUI;
     const motion = window.RealyticsMotion;
     let currentUser = null;
     let remainingTrials = 1;
+    let scanTimer = null;
 
-    renderUnifiedHeader({
-        onToggleSidebar: () => {
-            document.getElementById('sidebar')?.classList.toggle('open');
-        }
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('drawerBackdrop');
+
+    function openHistoryDrawer() {
+        sidebar?.classList.add('open');
+        backdrop?.classList.add('show');
+    }
+
+    function closeHistoryDrawer() {
+        sidebar?.classList.remove('open');
+        backdrop?.classList.remove('show');
+    }
+
+    function toggleHistoryDrawer() {
+        if (sidebar?.classList.contains('open')) closeHistoryDrawer();
+        else openHistoryDrawer();
+    }
+
+    renderUnifiedHeader({ onToggleSidebar: toggleHistoryDrawer });
+
+    document.getElementById('openHistoryBtn')?.addEventListener('click', openHistoryDrawer);
+    document.getElementById('closeSidebarBtn')?.addEventListener('click', closeHistoryDrawer);
+    backdrop?.addEventListener('click', closeHistoryDrawer);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeHistoryDrawer();
     });
 
     function updateTrialUI() {
@@ -65,6 +88,28 @@
         showToast('Workspace cleared.');
     }
 
+    function renderScanProgress(container) {
+        const stepEls = ['Uploading sample', 'Extracting forensic signals', 'Scoring confidence'].map((txt, idx) =>
+            el('span', { className: idx === 0 ? 'ry-scan-step is-active' : 'ry-scan-step', textContent: txt })
+        );
+        const box = el('div', { className: 'ry-scan-box ry-handoff-enter' }, [
+            el('div', { className: 'ry-scan-line', 'aria-hidden': 'true' }),
+            el('p', { style: 'font-size: 14px; font-weight: 600; color: var(--text-primary);', textContent: 'Running authentication scan...' }),
+            el('div', { className: 'ry-scan-steps' }, stepEls)
+        ]);
+        container.replaceChildren(box);
+
+        let step = 0;
+        clearInterval(scanTimer);
+        scanTimer = setInterval(() => {
+            step = Math.min(stepEls.length - 1, step + 1);
+            stepEls.forEach((s, i) => {
+                s.classList.toggle('is-done', i < step);
+                s.classList.toggle('is-active', i === step);
+            });
+        }, 700);
+    }
+
     function displayResult(data) {
         const resultArea = document.getElementById('resultArea');
         const isAI = Boolean(data.isAI);
@@ -73,19 +118,33 @@
         const label = isAI ? 'AI-GENERATED' : 'HUMAN-CREATED';
         const summaryText = `REALYTICS Analysis: ${label} (${confidenceText}% confidence)`;
 
-        const fill = el('div', { className: 'confidence-fill' });
-        fill.style.width = `${confidenceText}%`;
+        const radius = 40;
+        const circumference = 2 * Math.PI * radius;
+        const ringFill = svgEl('circle', {
+            class: `ry-score-ring-fill ${isAI ? 'is-ai' : 'is-human'}`,
+            cx: '48', cy: '48', r: String(radius),
+            'stroke-dasharray': circumference.toFixed(2),
+            'stroke-dashoffset': circumference.toFixed(2)
+        });
+        const ring = svgEl('svg', { class: 'ry-score-ring', viewBox: '0 0 96 96', 'aria-hidden': 'true' }, [
+            svgEl('circle', { class: 'ry-score-ring-track', cx: '48', cy: '48', r: String(radius) }),
+            ringFill
+        ]);
+
+        const fill = el('div', { className: `confidence-fill ${isAI ? 'is-ai' : 'is-human'}` });
+        const scoreValueEl = el('span', { className: 'score-ring-value', textContent: '0.0%' });
 
         const card = el('div', { className: 'result-card' }, [
             el('div', {
                 className: isAI ? 'badge ai' : 'badge human',
-                style: 'font-size: 13px; padding: 6px 14px; margin-bottom: 12px;',
+                style: 'font-size: 12px; padding: 6px 16px;',
                 textContent: label
             }),
+            el('div', { className: 'score-ring-wrap' }, [ring, scoreValueEl]),
             el('div', { className: 'confidence-bar' }, [fill]),
-            el('p', { style: 'font-size: 14px; color: var(--text-primary);' }, [
+            el('p', { style: 'font-size: 13px; color: var(--text-muted);' }, [
                 'Confidence Score: ',
-                el('strong', { textContent: `${confidenceText}%` })
+                el('strong', { style: 'color: var(--text-primary);', textContent: `${confidenceText}%` })
             ]),
             el('div', { className: 'action-buttons' }, [
                 el('button', {
@@ -93,7 +152,7 @@
                     className: 'btn btn-outline btn-sm',
                     textContent: 'Copy Result',
                     onClick: () => {
-                        navigator.clipboard.writeText(summaryText);
+                        navigator.clipboard?.writeText(summaryText).catch(() => {});
                         showToast('Result copied to clipboard.', 'success');
                     }
                 }),
@@ -105,7 +164,7 @@
                 })
             ]),
             el('p', {
-                style: 'font-size: 12px; color: var(--text-muted); margin-top: 14px;',
+                style: 'font-size: 12px; color: var(--text-muted); margin-top: 6px;',
                 textContent: currentUser
                     ? 'Saved to your account history.'
                     : 'Sign in or register to retain analysis logs.'
@@ -114,32 +173,33 @@
 
         if (motion?.handoffContent) motion.handoffContent(resultArea, card);
         else resultArea.replaceChildren(card);
+
+        requestAnimationFrame(() => {
+            const offset = circumference * (1 - confidenceNum / 100);
+            ringFill.setAttribute('stroke-dashoffset', offset.toFixed(2));
+            fill.style.width = `${confidenceText}%`;
+            motion?.animateCountUp(scoreValueEl, confidenceNum, { decimals: 1, suffix: '%', duration: 760 });
+        });
     }
 
     async function performAnalysis(formData) {
-        const loadingDiv = document.getElementById('loading');
         const resultArea = document.getElementById('resultArea');
         const textBtn = document.getElementById('analyzeTextBtn');
 
-        loadingDiv.style.display = 'none';
-        if (motion?.renderSkeletonRows) motion.renderSkeletonRows(resultArea, 2, 64);
-        else {
-            loadingDiv.style.display = 'block';
-            resultArea.replaceChildren();
-        }
-        motion?.setButtonProgress(textBtn, 0.35, 'Analyzing...');
+        renderScanProgress(resultArea);
+        motion?.setButtonProgress(textBtn, 0.38, 'Analyzing...');
 
         try {
             const token = localStorage.getItem('realytics_token');
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
             const res = await fetch(`${API_BASE}/api/analyze`, {
                 method: 'POST',
-                headers: headers,
+                headers,
                 body: formData
             });
-            motion?.setButtonProgress(textBtn, 0.85, 'Finalizing...');
+            motion?.setButtonProgress(textBtn, 0.88, 'Finalizing...');
             const data = await res.json();
-            loadingDiv.style.display = 'none';
+            clearInterval(scanTimer);
 
             if (data.limit_reached) {
                 remainingTrials = 0;
@@ -158,7 +218,7 @@
                 loadRecentHistory();
             } else {
                 resultArea.replaceChildren(
-                    el('div', { className: 'result-card' }, [
+                    el('div', { className: 'result-card ry-handoff-enter' }, [
                         el('p', {
                             style: 'color: var(--cancel-bg); font-size: 13px;',
                             textContent: `Error: ${data.error || 'Analysis failed'}`
@@ -167,9 +227,9 @@
                 );
             }
         } catch (_) {
-            loadingDiv.style.display = 'none';
+            clearInterval(scanTimer);
             resultArea.replaceChildren(
-                el('div', { className: 'result-card' }, [
+                el('div', { className: 'result-card ry-handoff-enter' }, [
                     el('p', {
                         style: 'color: var(--cancel-bg); font-size: 13px;',
                         textContent: 'Network error. Please try again.'
@@ -207,14 +267,12 @@
                 return;
             }
 
-            const items = history.slice(0, 6).map((item) =>
+            const items = history.slice(0, 8).map((item) =>
                 el('div', {
                     className: 'history-item',
                     onClick: () => { window.location.href = '/dashboard'; }
                 }, [
-                    el('div', {
-                        style: 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;'
-                    }, [
+                    el('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;' }, [
                         el('span', {
                             className: item.is_ai ? 'badge ai' : 'badge human',
                             textContent: item.is_ai ? 'AI' : 'Human'
@@ -225,7 +283,7 @@
                         })
                     ]),
                     el('div', {
-                        style: 'font-size: 12px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
+                        style: 'font-size: 12.5px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
                         textContent: String(item.filename || item.media_type || 'Untitled')
                     })
                 ])
@@ -243,7 +301,9 @@
             btn.classList.add('active');
             const tab = btn.dataset.tab;
             document.querySelectorAll('.tab-content').forEach((c) => { c.style.display = 'none'; });
-            document.getElementById(`${tab}Tab`).style.display = 'block';
+            const panel = document.getElementById(`${tab}Tab`);
+            panel.style.display = 'flex';
+            motion?.animatePanel(panel);
             document.getElementById('filePreview')?.remove();
         });
     });
@@ -317,7 +377,7 @@
         updateTrialUI();
         motion?.initTabPillGlide('.tabs', '.tab-btn');
         motion?.bindMagneticButtons(document);
-        motion?.bindVelocityTilt('.workspace-shell', 2.5);
+        motion?.initScrollReveals(document);
         loadRecentHistory();
     })();
 })();

@@ -3,82 +3,157 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"><meta name="description" content="REALYTICS - content detection System">
-    <title>REALYTICS | content detection System</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:5000 https://major-project-3b49.onrender.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';">
+    <meta name="description" content="REALYTICS - Enterprise AI Content Authentication System">
+    <title>REALYTICS | Content Authentication System</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="micro-interactions.css">
     <style>
         .hero {
-            padding: 64px 0 48px;
+            padding: 72px 0 56px;
         }
 
         .hero-grid {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 48px;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 52px;
             align-items: center;
         }
 
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--accent-border);
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent);
+        }
+
         .hero-content h1 {
-            font-size: 40px;
+            font-size: clamp(32px, 4.2vw, 48px);
             font-weight: 700;
             color: var(--text-primary);
-            line-height: 1.2;
-            margin-bottom: 16px;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            margin-bottom: 18px;
         }
 
         .hero-content p {
             font-size: 16px;
             color: var(--text-muted);
-            margin-bottom: 28px;
+            max-width: 52ch;
+            margin-bottom: 30px;
+            line-height: 1.65;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .trust-badge {
             display: flex;
-            gap: 20px;
-            margin-top: 28px;
-            padding-top: 20px;
+            gap: 22px;
+            margin-top: 32px;
+            padding-top: 22px;
             border-top: 1px solid var(--border-color);
             flex-wrap: wrap;
             font-size: 12px;
+            font-weight: 500;
             color: var(--text-muted);
         }
 
+        .trust-badge span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .trust-badge span::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            opacity: 0.75;
+        }
+
+        .demo-card {
+            padding: 22px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
         .demo-tabs {
-            display: flex;
-            gap: 6px;
+            display: inline-flex;
+            gap: 4px;
             margin-bottom: 18px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
+            padding: 4px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            width: 100%;
         }
 
         .demo-tab {
-            padding: 7px 14px;
+            flex: 1;
+            padding: 8px 14px;
             background: transparent;
             border: none;
             color: var(--text-muted);
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
-            border-radius: 6px;
+            border-radius: 7px;
         }
 
-        .demo-tab.active {
-            background-color: var(--brand-primary);
-            color: var(--brand-primary-text);
+        .demo-tab:hover {
+            color: var(--text-primary);
         }
 
         .demo-upload {
             border: 1px dashed var(--border-strong);
-            border-radius: 6px;
-            padding: 36px 20px;
+            border-radius: var(--radius-md);
+            padding: 44px 20px;
             text-align: center;
             cursor: pointer;
             background-color: var(--bg-primary);
+            transition: border-color 200ms ease, background-color 200ms ease, transform 200ms var(--ease-out-expo);
         }
 
         .demo-upload:hover {
-            border-color: var(--text-primary);
+            border-color: var(--accent);
+            background-color: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .demo-upload-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 14px;
+            border-radius: 10px;
+            border: 1px solid var(--accent-border);
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .stats-section {
@@ -90,30 +165,34 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
+            gap: 18px;
         }
 
         .stat-number {
             font-size: 34px;
             font-weight: 700;
+            letter-spacing: -0.02em;
             color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
         }
 
         .stat-label {
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 6px;
         }
 
         .faq-section {
-            padding: 56px 0;
+            padding: 64px 0 56px;
+            max-width: 820px;
         }
 
         .section-title {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 700;
+            letter-spacing: -0.015em;
             color: var(--text-primary);
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }
 
         .faq-item {
@@ -129,17 +208,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 16px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
         }
 
         .faq-answer {
-            margin-top: 10px;
-            font-size: 13px;
+            padding-top: 12px;
+            font-size: 13.5px;
             color: var(--text-muted);
-            display: none;
-        }
-
-        .faq-answer.active {
-            display: block;
+            line-height: 1.6;
         }
 
         .footer {
@@ -151,7 +231,8 @@
         }
 
         @media (max-width: 900px) {
-            .hero-grid { grid-template-columns: 1fr; }
+            .hero { padding: 48px 0 36px; }
+            .hero-grid { grid-template-columns: 1fr; gap: 32px; }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
@@ -162,10 +243,11 @@
     <main class="container">
         <section class="hero">
             <div class="hero-grid">
-                <div class="hero-content">
-                    <h1>Enterprise AI Content Authentication & Verification</h1>
-                    <p>Forensic detection for synthetic images, manipulated video, and AI-generated text across enterprise workflows.</p>
-                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <div class="hero-content ry-reveal">
+                    <div class="eyebrow"><span class="eyebrow-dot"></span>Forensic Media Intelligence</div>
+                    <h1>Enterprise AI Content Authentication &amp; Verification</h1>
+                    <p>Detect synthetic images, manipulated video, and AI-generated text across enterprise workflows with calibrated confidence scoring and auditable reports.</p>
+                    <div class="hero-actions">
                         <a href="/app" class="btn btn-confirm">Proceed to Analyzer</a>
                         <a href="/register" class="btn btn-outline">Create Enterprise Account</a>
                     </div>
@@ -176,8 +258,8 @@
                     </div>
                 </div>
 
-                <div class="card">
-                    <div class="demo-tabs">
+                <div class="card demo-card ry-reveal ry-reveal-delay-2">
+                    <div class="demo-tabs" role="tablist">
                         <button type="button" class="demo-tab active" data-demo="image">Image</button>
                         <button type="button" class="demo-tab" data-demo="video">Video</button>
                         <button type="button" class="demo-tab" data-demo="text">Text</button>
@@ -192,44 +274,65 @@
 
         <section class="stats-section">
             <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number">96%</div>
+                <div class="stat-card ry-reveal">
+                    <div class="stat-number" data-count="96" data-suffix="%">96%</div>
                     <div class="stat-label">Detection Accuracy</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-number">15,000+</div>
+                <div class="stat-card ry-reveal ry-reveal-delay-1">
+                    <div class="stat-number" data-count="15000" data-suffix="+">15,000+</div>
                     <div class="stat-label">Assets Verified</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-number">&lt; 3s</div>
+                <div class="stat-card ry-reveal ry-reveal-delay-2">
+                    <div class="stat-number" data-count="3" data-prefix="&lt; " data-suffix="s">&lt; 3s</div>
                     <div class="stat-label">Average Latency</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-number">99.9%</div>
+                <div class="stat-card ry-reveal ry-reveal-delay-3">
+                    <div class="stat-number" data-count="99.9" data-decimals="1" data-suffix="%">99.9%</div>
                     <div class="stat-label">Service Availability</div>
                 </div>
             </div>
         </section>
 
         <section class="faq-section">
-            <h2 class="section-title">Frequently Asked Questions</h2>
-            <div class="faq-item">
-                <div class="faq-question"><span>How accurate is your detection?</span><span>+</span></div>
-                <div class="faq-answer">Our model achieves 96% accuracy on real-world test benchmarks across images, videos, and text.</div>
+            <h2 class="section-title ry-reveal">Frequently Asked Questions</h2>
+            <div class="faq-item ry-reveal">
+                <button type="button" class="faq-question" aria-expanded="false">
+                    <span>How accurate is your detection?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer-wrap">
+                    <div class="faq-answer-inner">
+                        <div class="faq-answer">Our model achieves 96% accuracy on real-world test benchmarks across images, videos, and text.</div>
+                    </div>
+                </div>
             </div>
-            <div class="faq-item">
-                <div class="faq-question"><span>Is uploaded data private and secure?</span><span>+</span></div>
-                <div class="faq-answer">Files are encrypted in transit and isolated per account. You can delete your history records at any time.</div>
+            <div class="faq-item ry-reveal ry-reveal-delay-1">
+                <button type="button" class="faq-question" aria-expanded="false">
+                    <span>Is uploaded data private and secure?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer-wrap">
+                    <div class="faq-answer-inner">
+                        <div class="faq-answer">Files are encrypted in transit and isolated per account. You can delete your history records at any time.</div>
+                    </div>
+                </div>
             </div>
-            <div class="faq-item">
-                <div class="faq-question"><span>What file formats are supported?</span><span>+</span></div>
-                <div class="faq-answer">Images: JPG, PNG, WebP (up to 16MB). Videos: MP4, AVI, MOV (up to 100MB). Text: Plain text up to 10,000 characters.</div>
+            <div class="faq-item ry-reveal ry-reveal-delay-2">
+                <button type="button" class="faq-question" aria-expanded="false">
+                    <span>What file formats are supported?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer-wrap">
+                    <div class="faq-answer-inner">
+                        <div class="faq-answer">Images: JPG, PNG, WebP (up to 16MB). Videos: MP4, AVI, MOV (up to 100MB). Text: Plain text up to 10,000 characters.</div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
 
     <footer class="footer">
-        <div class="container">© 2026 REALYTICS. Content Detection System.</div>
+        <div class="container">© 2026 REALYTICS. Content Authentication System.</div>
     </footer>
 
     <script src="micro-interactions.js"></script>

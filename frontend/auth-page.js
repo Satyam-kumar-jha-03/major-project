@@ -2,8 +2,9 @@
     'use strict';
 
     const API_BASE = window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'
-    ? 'http://127.0.0.1:5000'
-    : 'https://major-project-3b49.onrender.com';
+        ? 'http://127.0.0.1:5000'
+        : 'https://major-project-3b49.onrender.com';
+
     const { showToast, renderUnifiedHeader } = window.RealyticsUI;
     const motion = window.RealyticsMotion;
 
@@ -36,7 +37,7 @@
             }
 
             loginBtn.disabled = true;
-            loginBtn.textContent = 'Signing in...';
+            motion?.setButtonProgress(loginBtn, 0.45, 'Signing in...');
 
             try {
                 const res = await fetch(`${API_BASE}/api/login`, {
@@ -47,18 +48,19 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    motion?.setButtonProgress(loginBtn, 1, 'Authenticated');
                     localStorage.setItem('realytics_token', data.token);
                     showToast('Signed in. Redirecting...', 'success');
-                    setTimeout(() => { window.location.href = '/dashboard'; }, 600);
+                    setTimeout(() => { window.location.href = '/dashboard'; }, 550);
                 } else {
                     setError(data.error || 'Authentication failed.');
                     loginBtn.disabled = false;
-                    loginBtn.textContent = 'Proceed to Sign In';
+                    motion?.clearButtonProgress(loginBtn, 'Proceed to Sign In');
                 }
             } catch (_) {
                 setError('Network error. Please try again.');
                 loginBtn.disabled = false;
-                loginBtn.textContent = 'Proceed to Sign In';
+                motion?.clearButtonProgress(loginBtn, 'Proceed to Sign In');
             }
         }
 
@@ -79,10 +81,10 @@
             if (/[0-9]/.test(pw)) score++;
             if (/[^A-Za-z0-9]/.test(pw)) score++;
 
-            const shades = ['var(--slate-600)', 'var(--slate-500)', 'var(--slate-400)', 'var(--confirm-bg)'];
+            const colors = ['var(--cancel-bg)', 'var(--shade-400)', 'var(--accent)', 'var(--confirm-bg)'];
             ['strengthBar1', 'strengthBar2', 'strengthBar3', 'strengthBar4'].forEach((id, i) => {
                 const bar = document.getElementById(id);
-                if (bar) bar.style.backgroundColor = i < score ? shades[score - 1] : 'var(--border-strong)';
+                if (bar) bar.style.backgroundColor = i < score ? colors[score - 1] : 'var(--bg-tertiary)';
             });
 
             const labels = ['Weak password', 'Fair password', 'Good password', 'Strong password'];
@@ -108,7 +110,7 @@
             }
 
             registerBtn.disabled = true;
-            registerBtn.textContent = 'Creating account...';
+            motion?.setButtonProgress(registerBtn, 0.45, 'Creating account...');
 
             try {
                 const res = await fetch(`${API_BASE}/api/register`, {
@@ -119,21 +121,22 @@
                 });
                 const data = await res.json();
                 if (data.success) {
+                    motion?.setButtonProgress(registerBtn, 1, 'Account Created');
                     localStorage.setItem('realytics_token', data.token);
                     if (successDiv) {
                         successDiv.textContent = 'Account created. Redirecting to dashboard...';
                         successDiv.className = 'alert-box success';
                     }
-                    setTimeout(() => { window.location.href = '/dashboard'; }, 800);
+                    setTimeout(() => { window.location.href = '/dashboard'; }, 750);
                 } else {
                     setError(data.error || 'Registration failed.');
                     registerBtn.disabled = false;
-                    registerBtn.textContent = 'Confirm & Create Account';
+                    motion?.clearButtonProgress(registerBtn, 'Confirm & Create Account');
                 }
             } catch (_) {
                 setError('Network error. Please try again.');
                 registerBtn.disabled = false;
-                registerBtn.textContent = 'Confirm & Create Account';
+                motion?.clearButtonProgress(registerBtn, 'Confirm & Create Account');
             }
         }
 
