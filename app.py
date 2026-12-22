@@ -37,7 +37,7 @@ if CLAMAV_ENABLED:
         import pyclamd
         CLAMAV_AVAILABLE = True
     except ImportError:
-        print("⚠️ pyclamd not installed. Disabling ClamAV.")
+        print(" pyclamd not installed. Disabling ClamAV.")
         CLAMAV_ENABLED = False
         CLAMAV_AVAILABLE = False
 else:
